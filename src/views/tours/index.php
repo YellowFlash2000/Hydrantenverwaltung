@@ -39,7 +39,7 @@
               <td data-label="Im aktiven Durchgang">
                 <?php if (isset($inCampaign[$tid])): ?>
                   <progress max="<?= max(1, (int) $p['total']) ?>" value="<?= (int) $p['done'] ?>"></progress>
-                  <?= (int) $p['done'] ?> von <?= (int) $p['total'] ?> geprüft<?= $p['defects'] > 0 ? ', ' . (int) $p['defects'] . ' Mängel' : '' ?>
+                  <?= (int) $p['done'] ?> von <?= (int) $p['total'] ?> geprüft<?= $p['defects'] > 0 ? ', ' . (int) $p['defects'] . ((int) $p['defects'] === 1 ? ' Mangel' : ' Mängel') : '' ?>
                 <?php else: ?><span class="hint">nicht dabei</span><?php endif; ?>
               </td>
             <?php endif; ?>

@@ -6,6 +6,48 @@ Import und Export (CSV, OpenStreetMap), Benutzer mit Rollen, Protokoll. Reines P
 
 Lizenz: GNU Affero General Public License Version 3 oder später (siehe Abschnitt „Lizenz“ am Ende und Datei `LICENSE`).
 
+## Bildschirmfotos
+
+Die Bilder stammen aus einer Testinstallation mit frei erfundenen Beispieldaten (fiktive Feuerwehr, erfundene Namen und Orte).
+In den Bildern ist die Karte grau, weil dort keine Kartenkacheln geladen wurden. Im Betrieb liegt darunter die Karte von OpenStreetMap.
+
+### Übersicht mit Liste und Karte
+
+Links die Hydrantenliste mit Filtern, Typ-Symbolen und Prüfstatus, rechts die Karte mit allen Treffern.
+
+![Hydrantenübersicht mit Filtern, Liste und Karte](docs/screenshots/01-uebersicht.png)
+
+Auf dem Handy wechseln Sie mit den Schaltflächen „Liste“ und „Karte“ zwischen den beiden Ansichten.
+
+| Liste | Karte |
+|---|---|
+| ![Hydrantenliste auf dem Handy](docs/screenshots/02-uebersicht-handy-liste.png) | ![Karte auf dem Handy](docs/screenshots/02-uebersicht-handy-karte.png) |
+
+### Detailseite eines Hydranten
+
+Stammdaten, Standort, Bilder, Prüfung, Verlauf der Revisionen und Änderungsverlauf auf einer Seite.
+
+![Detailseite eines Hydranten](docs/screenshots/03-hydrant.png)
+
+### Touren und Prüfdurchgänge (Verwaltung)
+
+Touren sind feste Pläne. Der Fortschritt bezieht sich auf den aktiven Prüfdurchgang.
+
+![Tourenliste mit Fortschritt](docs/screenshots/04-touren.png)
+
+Je Tour und Prüfdurchgang gibt es einen eigenen geheimen Link, den Sie kopieren, sperren, erneuern oder per E-Mail senden können.
+
+![Prüfdurchgang mit Tour-Links und Fortschritt](docs/screenshots/05-pruefdurchgang.png)
+
+### Prüfen über den Tour-Link (ohne Anmeldung, auf dem Handy)
+
+Wer den Link erhält, trägt zuerst die Namen der Teilnehmer ein, sieht dann die Hydranten der Tour und trägt je Hydrant das Ergebnis ein.
+Bei einem Mangel wählen Sie die Mängel aus dem Katalog aus und können Fotos hinzufügen.
+
+| Start | Hydranten der Tour | Prüfung mit Mangel |
+|---|---|---|
+| ![Start über den Tour-Link](docs/screenshots/06-pruefung-start.png) | ![Hydranten einer Tour](docs/screenshots/07-pruefung-tour.png) | ![Prüfung mit Mangel](docs/screenshots/08-pruefung-hydrant.png) |
+
 ## Funktionen im Überblick
 - **Touren sind feste Pläne.** Sie bleiben bestehen; ein Prüfdurchgang wählt nur aus, welche Touren geprüft werden.
 - **Stammdaten** (Admin): Hydranten-Typen mit frei wählbarem Symbol, Positionen und Mängelkatalog auf einer Seite.
