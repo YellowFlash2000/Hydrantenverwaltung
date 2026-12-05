@@ -15,7 +15,7 @@ $filtered = $query !== [];
   <h1>Protokoll</h1>
   <a class="btn btn-secondary" href="<?= e(url('admin/protokoll.csv', $query)) ?>">Als CSV herunterladen</a>
 </div>
-<p class="hint">Hier steht, wer wann was getan hat. Aufbewahrung: <strong><?= e(AuditLog::RETENTION[$retention]) ?></strong> (änderbar unter <a href="<?= e(url('admin/einstellungen#protokoll')) ?>">Einstellungen</a>).</p>
+<p class="hint">Hier steht, wer wann was getan hat. Aufbewahrung: <strong><?= e(AuditLog::RETENTION[$retention]) ?></strong> (änderbar unter <a href="<?= e(url('admin/einstellungen#protokoll')) ?>">Einstellungen</a>). Zustand von Server und Datenbank: Seite <a href="<?= e(url('admin/system')) ?>">System</a>.</p>
 
 <form method="get" action="<?= e(url('admin/protokoll')) ?>" class="card filter-bar">
   <?php if ($f['objekt'] !== ''): ?><input type="hidden" name="objekt" value="<?= e($f['objekt']) ?>"><?php endif; ?>

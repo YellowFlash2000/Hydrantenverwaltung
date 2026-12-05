@@ -66,6 +66,7 @@ return [
     ['GET',  '/admin/osm/csv/{token}',                 [OsmController::class, 'download'],         'admin'],
     ['GET',  '/admin/export/hydranten.csv',            [ImportController::class, 'export'],         'admin'],
     ['GET',  '/admin/protokoll',                       [AuditController::class, 'index'],           'admin'],
+    ['GET',  '/admin/system',                          [SystemController::class, 'index'],          'admin'],
     ['GET',  '/admin/protokoll.csv',                   [AuditController::class, 'export'],          'admin'],
     ['GET',  '/admin/export/osm',                      [OsmExportController::class, 'form'],        'admin'],
     ['POST', '/admin/export/osm',                      [OsmExportController::class, 'download'],    'admin'],

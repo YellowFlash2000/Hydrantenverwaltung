@@ -461,3 +461,10 @@ ul.change-log li:last-child { border-bottom: 0; }
 .marker-sizes label { display: flex; flex-direction: column; gap: .25rem; }
 .marker-sizes input[type=range] { width: 100%; }
 @media (max-width: 520px) { .marker-sizes { grid-template-columns: 1fr; } }
+
+/* Installer: Einrichtungscode und Übernahme */
+.input-code { max-width: 22rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.adopt-box { margin-top: 1.5rem; }
+.adopt-box h2 { margin-top: 0; font-size: 1.1rem; }
+.checklist .info .mark { color: var(--c-muted, #6b7280); font-style: italic; }
+.checklist .check-text { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }

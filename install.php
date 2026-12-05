@@ -34,11 +34,14 @@ if (Config::installed()) {
     exit;
 }
 
+// Einrichtungscode: wird beim ersten Aufruf in storage/setup-code.txt angelegt. Ohne ihn gibt es keine Einrichtung.
+$codeReady = Installer::ensureCode() !== null;
+
 $errors = [];
 $in = [
     'db_host' => 'localhost', 'db_port' => '3306', 'db_name' => '', 'db_user' => '', 'db_prefix' => 'hyd_', 'db_mode' => 'new',
     'app_name' => 'Hydrantenverwaltung', 'admin_name' => '', 'admin_email' => '',
-    'base_url' => $detectedBase, 'pretty_urls' => '1',
+    'base_url' => $detectedBase, 'pretty_urls' => '1', 'trust_proxy' => '', 'setup_code' => '', 'adopt' => '',
 ];
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -51,19 +54,35 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }
         }
         $in['pretty_urls'] = isset($_POST['pretty_urls']) ? '1' : '';
+        $in['trust_proxy'] = isset($_POST['trust_proxy']) ? '1' : '';
+        $in['adopt'] = ($_POST['adopt'] ?? '') === '1' ? '1' : '';
         $errors = Installer::run($in);
 
         if (!$errors) {
             Config::load(); // frisch geschriebene Konfiguration, damit url() die gewählte Adressform nutzt
             $deleted = @unlink(__FILE__);
+            $codeGone = Installer::removeCode();
             page_head('Installation abgeschlossen');
-            echo '<div class="card card-narrow"><h1>Installation abgeschlossen</h1>'
-                . '<p>Die Datenbank wurde eingerichtet und der Administrator angelegt.</p>';
+            echo '<div class="card card-narrow"><h1>' . (Installer::$adopted ? 'Installation übernommen' : 'Installation abgeschlossen') . '</h1>';
+            if (Installer::$adopted) {
+                echo '<p>Die vorhandene Installation wurde übernommen. Es wurde nur die Konfigurationsdatei neu geschrieben, die Daten wurden nicht verändert '
+                    . 'und es wurde kein neuer Administrator angelegt. Melden Sie sich mit einem vorhandenen Administrator an.</p>'
+                    . '<div class="alert alert-warning">Der geheime Schlüssel der Anwendung wurde neu erzeugt. Ein gespeichertes SMTP-Passwort kann dadurch nicht mehr gelesen werden: '
+                    . 'Bitte unter „Einstellungen“ neu eingeben. Bereits geöffnete Tour-Zugänge in Browsern müssen den Tour-Link einmal neu öffnen.</div>';
+            } else {
+                echo '<p>Die Datenbank wurde eingerichtet und der Administrator angelegt.</p>';
+            }
             if ($deleted) {
                 echo '<div class="alert alert-success">Die Installationsdatei <code>install.php</code> wurde automatisch gelöscht.</div>';
             } else {
                 echo '<div class="alert alert-warning"><strong>Wichtig:</strong> Bitte löschen Sie jetzt die Datei <code>install.php</code> '
                     . 'per FTP vom Webspace. Solange sie dort liegt, ist die Installation zwar gesperrt, die Datei wird aber nicht mehr gebraucht.</div>';
+            }
+            if (!$codeGone) {
+                echo '<div class="alert alert-warning"><strong>Wichtig:</strong> Bitte löschen Sie auch die Datei <code>storage/setup-code.txt</code> per FTP.</div>';
+            }
+            foreach (Installer::$notes as $note) {
+                echo '<div class="alert alert-warning">' . e($note) . '</div>';
             }
             echo '<p><a class="btn btn-primary" href="' . e(url('login')) . '">Zur Anmeldung</a></p></div>';
             page_foot();
@@ -99,7 +118,18 @@ $reqOk = Installer::requirementsOk();
   <form method="post" action="">
     <?= csrf_field() ?>
 
-    <h2>2. Datenbank</h2>
+    <h2>2. Einrichtungscode</h2>
+    <?php if ($codeReady): ?>
+      <div class="form-group">
+        <label for="setup_code">Einrichtungscode</label>
+        <input type="text" id="setup_code" name="setup_code" value="" required autocomplete="off" autocapitalize="characters" spellcheck="false" class="input-code" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+        <p class="hint">Damit nur Sie die Einrichtung durchführen können, hat die Anwendung eine Datei <code>storage/setup-code.txt</code> angelegt. Öffnen Sie sie per FTP (oder im Dateimanager Ihres Hosters) und geben Sie den Code hier ein. Die Datei wird nach der Einrichtung gelöscht.</p>
+      </div>
+    <?php else: ?>
+      <div class="alert alert-error" role="alert">Der Einrichtungscode konnte nicht angelegt werden. Bitte die Schreibrechte für den Ordner <code>storage/</code> prüfen und die Seite neu laden.</div>
+    <?php endif; ?>
+
+    <h2>3. Datenbank</h2>
     <div class="form-row">
       <div class="form-group grow">
         <label for="db_host">Datenbank-Server</label>
@@ -141,7 +171,7 @@ $reqOk = Installer::requirementsOk();
       </div>
     </div>
 
-    <h2>3. Anwendung</h2>
+    <h2>4. Anwendung</h2>
     <div class="form-group">
       <label for="app_name">Name der Anwendung</label>
       <input type="text" id="app_name" name="app_name" value="<?= e($in['app_name']) ?>" required maxlength="60">
@@ -160,7 +190,19 @@ $reqOk = Installer::requirementsOk();
       <p class="hint" id="rewrite-note">Die Seite prüft automatisch, ob das auf diesem Webspace funktioniert. Falls die Seiten nach der Installation „nicht gefunden“ melden, in <code>storage/config.php</code> den Eintrag <code>'pretty_urls'</code> auf <code>false</code> setzen.</p>
     </div>
 
-    <h2>4. Administrator</h2>
+    <div class="form-group">
+      <label class="check">
+        <input type="checkbox" name="trust_proxy" value="1" <?= $in['trust_proxy'] === '1' ? 'checked' : '' ?>>
+        Der Webspace liegt hinter einem Proxy (Header <code>X-Forwarded-Proto</code> beachten)
+      </label>
+      <p class="hint">Nur ankreuzen, wenn der Hoster HTTPS vor die Anwendung schaltet und diese selbst nur HTTP sieht. Sonst bleibt das Häkchen aus: Der Header wird dann nicht beachtet.
+        <?php if (!is_https() && strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'): ?>
+          <strong>Diese Seite wurde über einen Proxy mit HTTPS aufgerufen</strong>; ohne das Häkchen erkennt die Anwendung HTTPS nicht.
+        <?php endif; ?>
+      </p>
+    </div>
+
+    <h2>5. Administrator</h2>
     <div class="form-group">
       <label for="admin_name">Name</label>
       <input type="text" id="admin_name" name="admin_name" value="<?= e($in['admin_name']) ?>" required maxlength="120">
@@ -181,8 +223,20 @@ $reqOk = Installer::requirementsOk();
       </div>
     </div>
 
-    <button type="submit" class="btn btn-primary" <?= $reqOk ? '' : 'disabled' ?>>Installieren</button>
+    <button type="submit" class="btn btn-primary" <?= ($reqOk && $codeReady) ? '' : 'disabled' ?>>Installieren</button>
     <?php if (!$reqOk): ?><p class="hint">Bitte zuerst die mit ✘ markierten Voraussetzungen erfüllen.</p><?php endif; ?>
+
+    <?php if (Installer::$adoptable !== null): ?>
+      <?php /* Absichtlich nach dem Installieren-Knopf: Die Enter-Taste im Formular löst so nie die Übernahme aus. */ ?>
+      <div class="alert alert-warning adopt-box">
+        <h2>Vorhandene Installation übernehmen</h2>
+        <p>Unter diesem Präfix liegt eine vollständige Installation mit <?= (int) Installer::$adoptable['admins'] ?> aktivem Administrator<?= Installer::$adoptable['admins'] === 1 ? '' : 'en' ?>
+          (Datenbank-Version <?= (int) Installer::$adoptable['version'] ?>). Bei der Übernahme wird <strong>nur die Konfigurationsdatei</strong> neu geschrieben:
+          Die Daten bleiben unberührt, es wird kein neuer Administrator angelegt, und die Angaben zu Anwendung und Administrator oben werden nicht benutzt.
+          Der geheime Schlüssel wird neu erzeugt; ein gespeichertes SMTP-Passwort muss danach neu eingegeben werden.</p>
+        <button type="submit" name="adopt" value="1" class="btn btn-secondary" formnovalidate>Vorhandene Installation übernehmen</button>
+      </div>
+    <?php endif; ?>
   </form>
 </div>
 <?php page_foot();

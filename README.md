@@ -1,4 +1,4 @@
-# Hydrantenverwaltung – Version 1.2.1
+# Hydrantenverwaltung – Version 1.3
 
 Webanwendung zur Verwaltung von Löschwasser-Entnahmestellen (Hydranten) einer Feuerwehr: Hydranten mit Karte, Fotos und Stammdaten,
 Touren und jährliche Prüfdurchgänge, Revisionen mit Mängeln (auch ohne Anmeldung über einen geheimen Tour-Link), Mängelübersicht,
@@ -129,8 +129,11 @@ Formate: CSV (Semikolon, OSM-Schlüssel als Spaltenköpfe) oder OSM-XML (neue Kn
    Hauptverzeichnis einer Domain.
 2. Im Browser `https://ihre-domain.de/hydranten/` öffnen. Die Anwendung leitet auf den Installer um.
 3. Prüfen, ob alle Voraussetzungen ein Häkchen haben, dann das Formular ausfüllen:
-   Datenbank-Zugangsdaten (Server ist meist `localhost`), Name der Anwendung, Basis-URL
+   **Einrichtungscode** (siehe unten), Datenbank-Zugangsdaten (Server ist meist `localhost`), Name der Anwendung, Basis-URL
    (wird für Links in E-Mails benutzt, bitte mit `https://` prüfen) und den ersten Administrator.
+   Der **Einrichtungscode** schützt die Einrichtung davor, dass ein Fremder sie vor Ihnen ausführt: Beim ersten Aufruf legt die
+   Anwendung die Datei `storage/setup-code.txt` mit einem zufälligen Code an. Öffnen Sie sie per FTP oder im Dateimanager
+   Ihres Hosters und tippen Sie den Code in das Formular. Nach der Einrichtung wird die Datei gelöscht.
    Bei der Datenbank wählen Sie:
    - **Neue, leere Datenbank:** Die Tabellen heißen `users`, `hydrants` usw. Der Installer bricht ab,
      falls schon eine Tabelle mit so einem Namen existiert.
@@ -138,8 +141,15 @@ Formate: CSV (Semikolon, OSM-Schlüssel als Spaltenköpfe) oder OSM-XML (neue Kn
      Tabellen heißen dann `hyd_users`, `hyd_hydrants` usw. Vorhandene Tabellen und Daten werden weder gelesen
      noch verändert. Der Installer bricht ab, falls mit diesem Präfix schon Tabellen existieren.
      Das Präfix steht danach in `storage/config.php` (`db_prefix`).
+   - **Vorhandene Installation übernehmen:** Liegt unter dem gewählten Präfix schon eine vollständige Installation dieser Anwendung
+     (zum Beispiel nach einer verlorenen `storage/config.php`), bietet der Installer an, sie zu übernehmen. Dabei wird nur die
+     Konfigurationsdatei neu geschrieben. Die Daten bleiben unberührt, es wird kein neuer Administrator angelegt. Weil der geheime
+     Schlüssel neu erzeugt wird, muss ein gespeichertes SMTP-Passwort danach unter „Einstellungen“ neu eingegeben werden.
+     Einzelne vorhandene Tabellen führen weiterhin zum Abbruch.
+   - **Hinter einem Proxy:** Setzt Ihr Hoster HTTPS vor die Anwendung und sieht diese selbst nur HTTP, kreuzen Sie „Der Webspace liegt hinter
+     einem Proxy“ an. Sonst wird der Header `X-Forwarded-Proto` nicht beachtet (siehe Sicherheit).
 4. „Installieren“ klicken. Der Installer löscht sich danach selbst. Falls das nicht klappt,
-   `install.php` per FTP löschen.
+   `install.php` und `storage/setup-code.txt` per FTP löschen.
 5. Anmelden, dann unter **Einstellungen**:
    - E-Mail-Versand eintragen und mit „Testmail senden“ prüfen
    - Name, Farben und Logo festlegen (die Vorschau zeigt die Änderung sofort)
@@ -150,7 +160,8 @@ Formate: CSV (Semikolon, OSM-Schlüssel als Spaltenköpfe) oder OSM-XML (neue Kn
    Anwendung den Link an, und Sie können ihn selbst weitergeben.
 
 Bitte installieren Sie zeitnah nach dem Hochladen. Solange die Installation nicht abgeschlossen ist,
-kann sie jeder aufrufen, der die Adresse kennt.
+kann jeder, der die Adresse kennt, den Einrichtungsdialog aufrufen. Ausführen kann die Einrichtung aber nur,
+wer den Einrichtungscode aus `storage/setup-code.txt` kennt.
 
 ## Rollen
 
@@ -171,7 +182,13 @@ Der letzte aktive Admin kann sich nicht selbst sperren oder herabstufen.
 - Sperre nach 5 Fehlversuchen je E-Mail-Adresse (20 je IP-Adresse) für 15 Minuten
 - Nach einer Passwortänderung werden alle anderen Sitzungen dieses Kontos beendet
 - CSRF-Schutz auf allen Formularen, strenge Content-Security-Policy, HTTPS-Weiterleitung
+- Einrichtungsdialog nur mit Einrichtungscode aus `storage/setup-code.txt`
 - SMTP-Passwort wird mit einem Schlüssel aus `storage/config.php` verschlüsselt in der Datenbank abgelegt
+- Proxy-Header: `X-Forwarded-Proto` wird nur beachtet, wenn in `storage/config.php` `'trust_proxy' => true` steht
+- OpenStreetMap-Dateien mit DOCTYPE oder ENTITY werden abgelehnt (Schutz vor XML-Entitäten), Dateigröße höchstens 20 MB
+- CSV-Export: Zellen, die mit `=`, `+`, `-`, `@`, Tabulator oder Zeilenumbruch beginnen, werden entschärft (Schutz vor Formeln in Tabellenprogrammen)
+- Seite „System“ (nur Admin, Link oben auf der Seite „Einstellungen“ und im Protokoll): Prüfungen von Server, Datenbank, Zeit, erkannter Besucheradresse, E-Mail und Sicherheitsdateien, ohne Geheimnisse
+- **Wichtig bei anderen Webservern als Apache (z. B. nginx):** Die `.htaccess`-Dateien wirken dort nicht. Sperren Sie in der Server-Konfiguration den Zugriff auf die Ordner `src/` und `storage/` (zum Beispiel `location ~ ^/(.*/)?(src|storage)/ { deny all; }`), sonst wären Programmcode, Konfiguration und Uploads abrufbar.
 - Alle Aktionen mit Änderungen werden im Protokoll (`audit_log`) festgehalten (Anzeige: Menü „Protokoll“, nur Admin)
 
 ## Update und Datensicherung
@@ -189,6 +206,8 @@ Der letzte aktive Admin kann sich nicht selbst sperren oder herabstufen.
 | Weiße Seite oder „Es ist ein Fehler aufgetreten“ | In `storage/config.php` `'debug' => true` setzen, Seite neu laden, danach wieder auf `false` stellen. Die Meldung steht außerdem im Fehlerprotokoll des Hosters. |
 | E-Mails kommen nicht an | Unter Einstellungen SMTP-Daten eintragen (Port 587 mit STARTTLS oder 465 mit SSL/TLS) und die Testmail senden. Spam-Ordner prüfen. |
 | Foto-Upload bricht ab oder meldet „zu groß“ | Der Hoster begrenzt `upload_max_filesize`/`post_max_size`/`memory_limit`. Die Seite verkleinert Fotos selbst; bei Problemen weniger Bilder auf einmal hochladen. |
+| Nach dem Update oder der Einrichtung leitet die Seite endlos weiter | Der Webspace liegt hinter einem Proxy: In `storage/config.php` `'trust_proxy' => true` eintragen. Kommen Sie nicht mehr an die Seite, `'force_https' => false` setzen, anmelden, im Menü „System“ prüfen und danach `force_https` wieder auf `true` stellen. |
+| Installer meldet „Einrichtungscode falsch“ | Den Code aus der Datei `storage/setup-code.txt` per FTP öffnen und eintippen (Groß- und Kleinschreibung sowie Bindestriche sind egal). Fehlt die Datei, die Installationsseite neu laden. |
 | Installer meldet „Datenbank ist nicht leer“ oder „Tabellen mit diesem Präfix“ | „Bestehende Datenbank mitbenutzen“ mit einem anderen Präfix wählen oder eine leere Datenbank verwenden. |
 
 ## Technik

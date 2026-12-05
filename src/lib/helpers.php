@@ -15,7 +15,9 @@ function is_https(): bool
     if ((int) ($_SERVER['SERVER_PORT'] ?? 0) === 443) {
         return true;
     }
-    return strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    // Proxy-Header gelten nur, wenn der Betreiber es in storage/config.php ausdrücklich erlaubt hat ('trust_proxy' => true).
+    // Sonst könnte jeder Besucher den Header selbst senden und die Erkennung von HTTPS beeinflussen.
+    return Config::get('trust_proxy') === true && strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
 }
 
 /** Pfad des Ordners, in dem die Anwendung liegt (ohne abschliessenden Schraegstrich). */

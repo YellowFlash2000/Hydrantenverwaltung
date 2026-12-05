@@ -15,6 +15,7 @@ $err = static function (string $section) use ($errors, $open): void {
 $logoUrl = $s['logo_file'] !== '' ? url('branding/logo') . '?v=' . rawurlencode($s['logo_file']) : null;
 ?>
 <h1>Einstellungen</h1>
+<p class="hint">Prüfungen von Server, Datenbank, Zeit, Proxy und E-Mail finden Sie auf der Seite <a href="<?= e(url('admin/system')) ?>">System</a>.</p>
 
 <div class="card">
   <h2>Darstellung</h2>

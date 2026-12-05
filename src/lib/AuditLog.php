@@ -28,7 +28,7 @@ final class AuditLog
         'pruefdurchgang_beendet' => 'Prüfdurchgang beendet', 'pruefdurchgang_geoeffnet' => 'Prüfdurchgang wieder geöffnet',
         'benutzer_angelegt' => 'Benutzer angelegt', 'benutzer_geaendert' => 'Benutzer geändert', 'einladung_erzeugt' => 'Einladung erzeugt', 'reset_link_erzeugt' => 'Passwort-Link erzeugt',
         'hydranttypen_geaendert' => 'Hydrantentypen geändert', 'positionen_geaendert' => 'Positionen geändert', 'maengelkatalog_geaendert' => 'Mängelkatalog geändert',
-        'einstellungen_geaendert' => 'Einstellungen geändert', 'datenbank_aktualisiert' => 'Datenbank aktualisiert',
+        'einstellungen_geaendert' => 'Einstellungen geändert', 'datenbank_aktualisiert' => 'Datenbank aktualisiert', 'installation_uebernommen' => 'Installation übernommen',
         'protokoll_bereinigt' => 'Protokoll bereinigt', 'protokoll_exportiert' => 'Protokoll exportiert',
     ];
 
@@ -41,7 +41,7 @@ final class AuditLog
         'touren'    => ['Touren und Prüfdurchgänge', ['tour_angelegt', 'tour_geaendert', 'tour_geloescht', 'hydranten_tour_zugewiesen', 'hydranten_aus_tour_entfernt', 'tourlink_gesperrt', 'tourlink_freigegeben', 'tourlink_erneuert', 'tourlink_versendet', 'pruefdurchgang_angelegt', 'pruefdurchgang_touren_geaendert', 'pruefdurchgang_beendet', 'pruefdurchgang_geoeffnet']],
         'benutzer'  => ['Benutzer', ['benutzer_angelegt', 'benutzer_geaendert', 'einladung_erzeugt', 'reset_link_erzeugt']],
         'stammdaten' => ['Stammdaten', ['hydranttypen_geaendert', 'positionen_geaendert', 'maengelkatalog_geaendert']],
-        'system'    => ['Einstellungen und System', ['einstellungen_geaendert', 'datenbank_aktualisiert', 'protokoll_bereinigt', 'protokoll_exportiert']],
+        'system'    => ['Einstellungen und System', ['einstellungen_geaendert', 'datenbank_aktualisiert', 'installation_uebernommen', 'protokoll_bereinigt', 'protokoll_exportiert']],
     ];
 
     /** Bezeichnung der Objektarten, wenn kein einzelnes Objekt verknüpft ist */

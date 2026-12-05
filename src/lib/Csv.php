@@ -111,7 +111,7 @@ final class Csv
     /** Zelle für die Ausgabe: Formelschutz und Anführungszeichen. */
     private static function cell(string $v): string
     {
-        if ($v !== '' && preg_match('/^[=+@]/', $v) === 1) {
+        if ($v !== '' && preg_match('/^[=+@\t\r\n]/', $v) === 1) {
             $v = "'" . $v;
         } elseif ($v !== '' && $v[0] === '-' && preg_match('/^-\d+([.,]\d+)?$/', $v) !== 1) {
             $v = "'" . $v;

@@ -76,6 +76,10 @@ final class Osm
                 throw new RuntimeException('Das JSON enthält keine OpenStreetMap-Daten (weder „elements“ noch GeoJSON).');
             }
         } elseif ($text !== '' && $text[0] === '<') {
+            // Echte OSM-Dateien haben keine DOCTYPE-Angabe. Sie wird abgelehnt, damit Entitäten (auch verschachtelte) nie ausgewertet werden.
+            if (preg_match('/<!(?:DOCTYPE|ENTITY)/i', $text) === 1) {
+                throw new RuntimeException('Die Datei enthält eine DOCTYPE- oder ENTITY-Angabe und wird aus Sicherheitsgründen nicht eingelesen. Normale OpenStreetMap-Exporte enthalten so etwas nicht.');
+            }
             $prev = libxml_use_internal_errors(true);
             $xml = simplexml_load_string($text, 'SimpleXMLElement', LIBXML_NONET);
             libxml_clear_errors();
