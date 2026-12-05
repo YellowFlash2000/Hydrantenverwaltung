@@ -1,0 +1,51 @@
+# Semgrep: statische Code-Analyse (PHP, JavaScript, OWASP Top Ten, Secrets).
+# Läuft als reines Kommandozeilenprogramm im Container, ein Semgrep-Konto ist nicht nötig.
+# Die Ergebnisse erscheinen unter "Security" > "Code scanning".
+#
+# Alle Bausteine sind fest eingetragen (Commit-Hash bzw. Versionsnummer), damit sich
+# nichts unbemerkt ändert. Aktualisieren: neue Version heraussuchen, Hash bzw. Nummer
+# und Kommentar anpassen.
+
+name: Semgrep
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    - cron: '30 16 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    container:
+      image: semgrep/semgrep:1.188.0
+    steps:
+      # actions/checkout v6.1.0
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Semgrep scan
+        run: >
+          semgrep scan
+          --metrics=off
+          --config p/php --config p/javascript --config p/owasp-top-ten
+          --config p/security-audit --config p/secrets
+          --sarif --output semgrep.sarif
+
+      # github/codeql-action v4.39.5
+      # Nur hochladen, wenn der Scan die Ergebnisdatei wirklich erzeugt hat.
+      - name: Upload SARIF
+        if: ${{ hashFiles('semgrep.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          sarif_file: semgrep.sarif
